@@ -1,0 +1,10 @@
+const el=id=>document.getElementById(id);
+let stream;
+function stop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}el('video').hidden=true;el('capture').hidden=true;}
+el('start').onclick=async()=>{try{stop();if(!navigator.mediaDevices)throw Error('Camera requires HTTPS or localhost. Use Choose photo.');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});el('video').srcObject=stream;el('video').hidden=false;el('capture').hidden=false;el('preview').hidden=true;el('status').textContent='';}catch(e){el('status').textContent=e.message+' You can choose a photo instead.';}};
+async function analyze(blob){el('result').hidden=true;el('status').textContent='Analyzing leaf… First scan may take a while.';const data=new FormData();data.append('file',blob,'leaf.jpg');try{const r=await fetch('/api/analyze',{method:'POST',body:data});const j=await r.json();if(!r.ok)throw Error(j.detail||'Analysis failed');el('label').textContent=j.uncertain?'Uncertain: '+j.label.replaceAll('_',' '):j.label.replaceAll('_',' ');el('confidence').textContent='Model score: '+(j.confidence*100).toFixed(1)+'% (not a calibrated diagnosis)';el('remedy').textContent=j.remedy;el('nutrition').textContent=j.nutrition;el('alternatives').textContent='Other candidates: '+j.alternatives.slice(1).map(a=>a.label.replaceAll('_',' ')).join(', ');el('result').hidden=false;el('status').textContent='Scan complete.';}catch(e){el('status').textContent=e.message;}}
+let url;
+function preview(blob){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);el('preview').src=url;el('preview').hidden=false;}
+el('capture').onclick=()=>{const v=el('video');if(!v.videoWidth)return;const c=document.createElement('canvas');const scale=Math.min(1,1280/v.videoWidth);c.width=v.videoWidth*scale;c.height=v.videoHeight*scale;c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>{if(b){stop();preview(b);analyze(b);}},'image/jpeg',0.9);};
+el('file').onchange=()=>{const f=el('file').files[0];if(f){stop();preview(f);analyze(f);}el('file').value='';};
+window.addEventListener('pagehide',stop);

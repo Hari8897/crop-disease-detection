@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crop Lens</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/nutrition.css"></head>
+<body><main><header><small>FIELD ASSISTANT</small><h1>Crop Lens</h1><p>Inspect a leaf with your camera.</p></header>
+<section><video id="video" autoplay playsinline muted hidden></video><img id="preview" hidden alt="Selected leaf"><p id="hint">Use a clear photo of one leaf in daylight.</p>
+<button id="start">Start camera</button><button id="capture" hidden>Capture & analyze</button><label>Choose photo<input id="file" type="file" accept="image/*" capture="environment"></label></section>
+<p id="status" role="status"></p><section id="result" hidden><h2>Assessment</h2><h3 id="label"></h3><p id="confidence"></p><h3>Prevention & care</h3><p id="remedy"></p><h3>Nutrition</h3><p id="nutrition"></p><p id="alternatives"></p></section>
+<footer>Screening tool only. Field symptoms can have multiple causes. Confirm results with a local agronomist.</footer></main><script src="/app.js"></script><script src="/nutrition.js"></script></body></html>
